@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Tableau de bord</title>
+<meta name="theme-color" content="#2563eb">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#f4f4f8;
+  --surface:#ffffff;
+  --surface-2:#f0f1f5;
+  --text:#15161a;
+  --text-dim:#70727d;
+  --border:#e4e5ea;
+  --accent:#2563eb;
+  --accent-2:#6366f1;
+  --danger:#ef4444;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+  --radius-icon:20px;
+  --tab-pharmacie:#e11d48;
+  --tab-aviation:#0ea5e9;
+  --tab-maison:#16a34a;
+  --tab-internet:#7c3aed;
+}
+[data-theme="dark"]{
+  --bg:#0e0f13;
+  --surface:#1a1b21;
+  --surface-2:#22232b;
+  --text:#f2f2f5;
+  --text-dim:#8a8b96;
+  --border:#2b2c35;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{
+  margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  overscroll-behavior:none;
+  user-select:none;
+}
+#app{
+  display:flex;
+  flex-direction:column;
+  height:100vh;
+  height:100dvh;
+}
+
+/* ---- Top bar ---- */
+.topbar{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:calc(10px + var(--safe-top)) 16px 10px;
+  background:var(--bg);
+  flex-shrink:0;
+}
+.icon-btn{
+  width:38px;height:38px;
+  display:flex;align-items:center;justify-content:center;
+  border:none;background:transparent;color:var(--text);
+  border-radius:50%;
+  font-size:20px;
+  cursor:pointer;
+}
+.icon-btn:active{background:var(--surface-2);}
+.topbar h1{
+  flex:1;
+  font-size:19px;
+  font-weight:700;
+  margin:0;
+  letter-spacing:-0.2px;
+}
+.topbar-actions{display:flex; gap:2px;}
+
+/* ---- Tabs ---- */
+.tabs{
+  display:flex;
+  gap:8px;
+  padding:2px 16px 12px;
+  overflow-x:auto;
+  flex-shrink:0;
+  scrollbar-width:none;
+}
+.tabs::-webkit-scrollbar{display:none;}
+.tab-pill{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  padding:8px 14px;
+  border-radius:20px;
+  border:none;
+  background:var(--surface-2);
+  color:var(--text-dim);
+  font-size:14px;
+  font-weight:600;
+  white-space:nowrap;
+  cursor:pointer;
+  flex-shrink:0;
+}
+.tab-pill.active{
+  background:var(--tab-color, var(--accent));
+  color:#fff;
+}
+.tab-pill .tab-emoji{font-size:15px;}
+.tab-add{
+  width:34px;height:34px;
+  border-radius:50%;
+  border:none;
+  background:var(--surface-2);
+  color:var(--text-dim);
+  font-size:18px;
+  flex-shrink:0;
+  cursor:pointer;
+}
+
+/* ---- Grid ---- */
+.grid-wrap{
+  flex:1;
+  overflow-y:auto;
+  padding:4px 16px 24px;
+}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:18px 10px;
+}
+.item{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:6px;
+  cursor:pointer;
+  position:relative;
+}
+.item.jiggle{ animation:jiggle 0.22s infinite; }
+@keyframes jiggle{
+  0%{transform:rotate(-1.2deg);}
+  50%{transform:rotate(1.2deg);}
+  100%{transform:rotate(-1.2deg);}
+}
+.item-icon{
+  width:58px;height:58px;
+  border-radius:var(--radius-icon);
+  display:flex;align-items:center;justify-content:center;
+  font-size:26px;
+  color:#fff;
+  position:relative;
+  box-shadow:0 1px 3px rgba(0,0,0,0.15);
+  background-size:cover;
+  background-position:center;
+}
+.item-label{
+  font-size:12px;
+  text-align:center;
+  color:var(--text);
+  max-width:72px;
+  line-height:1.25;
+  font-weight:500;
+}
+.item-remove{
+  position:absolute;
+  top:-6px;left:-6px;
+  width:22px;height:22px;
+  border-radius:50%;
+  background:var(--danger);
+  color:#fff;
+  display:none;
+  align-items:center;justify-content:center;
+  font-size:14px;
+  font-weight:700;
+  border:2px solid var(--bg);
+  z-index:2;
+}
+.item.jiggle .item-remove{display:flex;}
+.item-add-tile .item-icon{
+  background:transparent;
+  border:2px dashed var(--border);
+  color:var(--text-dim);
+}
+.empty-hint{
+  grid-column:1/-1;
+  text-align:center;
+  color:var(--text-dim);
+  font-size:13px;
+  padding:30px 10px;
+  line-height:1.5;
+}
+
+/* ---- FAB ---- */
+.fab{
+  position:absolute;
+  right:20px;
+  bottom:calc(84px + var(--safe-bottom));
+  width:52px;height:52px;
+  border-radius:50%;
+  background:linear-gradient(135deg,#ec4899,#f472b6);
+  color:#fff;
+  border:none;
+  font-size:26px;
+  box-shadow:0 4px 14px rgba(236,72,153,0.4);
+  cursor:pointer;
+  z-index:20;
+}
+
+/* ---- Favoris bar ---- */
+.favbar{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:8px 14px calc(10px + var(--safe-bottom));
+  border-top:1px solid var(--border);
+  background:var(--surface);
+  flex-shrink:0;
+  overflow-x:auto;
+  scrollbar-width:none;
+}
+.favbar::-webkit-scrollbar{display:none;}
+.favbar .fav-label{
+  font-size:12px;
+  color:#f59e0b;
+  font-weight:700;
+  display:flex;align-items:center;gap:4px;
+  flex-shrink:0;
+}
+.fav-item{
+  width:40px;height:40px;
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:19px;
+  color:#fff;
+  flex-shrink:0;
+  position:relative;
+}
+.fav-add{
+  width:40px;height:40px;
+  border-radius:50%;
+  border:2px dashed var(--border);
+  background:transparent;
+  color:var(--text-dim);
+  font-size:18px;
+  flex-shrink:0;
+}
+
+/* ---- Sheets / modals ---- */
+.overlay{
+  position:fixed; inset:0;
+  background:rgba(0,0,0,0.45);
+  display:none;
+  align-items:flex-end;
+  z-index:100;
+}
+.overlay.show{display:flex;}
+.sheet{
+  background:var(--surface);
+  width:100%;
+  max-height:86vh;
+  border-radius:20px 20px 0 0;
+  padding:8px 0 calc(16px + var(--safe-bottom));
+  overflow-y:auto;
+  animation:slideup 0.2s ease-out;
+}
+@keyframes slideup{from{transform:translateY(30px); opacity:0.4;} to{transform:translateY(0); opacity:1;}}
+.sheet-handle{
+  width:36px;height:4px;
+  background:var(--border);
+  border-radius:2px;
+  margin:8px auto 4px;
+}
+.sheet-title{
+  font-size:16px;
+  font-weight:700;
+  padding:8px 20px 12px;
+}
+.sheet-option{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding:12px 20px;
+  cursor:pointer;
+}
+.sheet-option:active{background:var(--surface-2);}
+.sheet-option .opt-icon{
+  width:36px;height:36px;
+  border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:17px;
+  color:#fff;
+  flex-shrink:0;
+}
+.sheet-option .opt-text b{display:block; font-size:14.5px; font-weight:600;}
+.sheet-option .opt-text span{display:block; font-size:12px; color:var(--text-dim); margin-top:1px;}
+.sheet-option.danger .opt-text b{color:var(--danger);}
+
+.form-field{padding:8px 20px;}
+.form-field label{display:block; font-size:12px; color:var(--text-dim); margin-bottom:6px; font-weight:600;}
+.form-field input, .form-field select{
+  width:100%;
+  padding:11px 12px;
+  border-radius:10px;
+  border:1px solid var(--border);
+  background:var(--surface-2);
+  color:var(--text);
+  font-size:15px;
+}
+.form-field input:focus, .form-field select:focus{outline:2px solid var(--accent); border-color:transparent;}
+.color-row{display:flex; gap:8px; flex-wrap:wrap; padding:4px 0;}
+.color-dot{
+  width:32px;height:32px;
+  border-radius:50%;
+  border:3px solid transparent;
+  cursor:pointer;
+}
+.color-dot.selected{border-color:var(--text);}
+.sheet-actions{
+  display:flex;
+  gap:10px;
+  padding:16px 20px 4px;
+}
+.btn{
+  flex:1;
+  padding:12px;
+  border-radius:12px;
+  border:none;
+  font-size:14.5px;
+  font-weight:700;
+  cursor:pointer;
+}
+.btn-primary{background:var(--accent); color:#fff;}
+.btn-secondary{background:var(--surface-2); color:var(--text);}
+
+.emoji-grid{
+  display:grid;
+  grid-template-columns:repeat(7,1fr);
+  gap:8px;
+  padding:8px 20px;
+  max-height:180px;
+  overflow-y:auto;
+}
+.emoji-cell{
+  font-size:22px;
+  text-align:center;
+  padding:6px 0;
+  border-radius:8px;
+  cursor:pointer;
+}
+.emoji-cell:active{background:var(--surface-2);}
+
+.toast{
+  position:fixed;
+  bottom:calc(100px + var(--safe-bottom));
+  left:50%;
+  transform:translateX(-50%);
+  background:#1a1b21;
+  color:#fff;
+  padding:10px 18px;
+  border-radius:10px;
+  font-size:13.5px;
+  z-index:200;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity 0.2s;
+}
+.toast.show{opacity:1;}
+input[type=file]{display:none;}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <div class="topbar">
+    <button class="icon-btn" id="btnMenu">☰</button>
+    <h1 id="pageTitle">Tableau de bord</h1>
+    <div class="topbar-actions">
+      <button class="icon-btn" id="btnSearch">🔍</button>
+      <button class="icon-btn" id="btnMore">⋮</button>
+    </div>
+  </div>
+
+  <div class="tabs" id="tabsRow"></div>
+
+  <div class="grid-wrap">
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <button class="fab" id="btnFab">+</button>
+
+  <div class="favbar" id="favbar">
+    <span class="fav-label">★</span>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ===== Sheet: menu principal (hamburger) ===== -->
+<div class="overlay" id="ovMenu">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Menu</div>
+    <div class="sheet-option" data-action="edit-mode">
+      <div class="opt-icon" style="background:#2563eb">✎</div>
+      <div class="opt-text"><b>Mode édition</b><span>Modifier, déplacer, supprimer</span></div>
+    </div>
+    <div class="sheet-option" data-action="new-tab">
+      <div class="opt-icon" style="background:#16a34a">➕</div>
+      <div class="opt-text"><b>Nouvel onglet</b><span>Créer une nouvelle catégorie</span></div>
+    </div>
+    <div class="sheet-option" data-action="rename-tab">
+      <div class="opt-icon" style="background:#f59e0b">✎</div>
+      <div class="opt-text"><b>Modifier l'onglet actuel</b><span>Nom, icône, couleur</span></div>
+    </div>
+    <div class="sheet-option danger" data-action="delete-tab">
+      <div class="opt-icon" style="background:#ef4444">🗑</div>
+      <div class="opt-text"><b>Supprimer l'onglet actuel</b></div>
+    </div>
+    <div class="sheet-option" data-action="open-backup">
+      <div class="opt-icon" style="background:#0891b2">☁️</div>
+      <div class="opt-text"><b>Sauvegarde / Import</b><span>Exporter, importer, Google Sheets</span></div>
+    </div>
+    <div class="sheet-option" data-action="toggle-theme">
+      <div class="opt-icon" style="background:#6366f1">🌓</div>
+      <div class="opt-text"><b>Mode sombre / clair</b></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Sheet: recherche ===== -->
+<div class="overlay" id="ovSearch">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Rechercher</div>
+    <div class="form-field">
+      <input type="text" id="searchInput" placeholder="Nom d'une application ou d'un site...">
+    </div>
+    <div id="searchResults"></div>
+  </div>
+</div>
+
+<!-- ===== Sheet: contexte élément (long press) ===== -->
+<div class="overlay" id="ovItemMenu">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" id="itemMenuTitle">Élément</div>
+    <div class="sheet-option" data-action="item-edit">
+      <div class="opt-icon" style="background:#2563eb">✎</div>
+      <div class="opt-text"><b>Modifier</b></div>
+    </div>
+    <div class="sheet-option" data-action="item-icon">
+      <div class="opt-icon" style="background:#f59e0b">🎨</div>
+      <div class="opt-text"><b>Changer l'icône</b></div>
+    </div>
+    <div class="sheet-option" data-action="item-move">
+      <div class="opt-icon" style="background:#16a34a">↔</div>
+      <div class="opt-text"><b>Déplacer vers un autre onglet</b></div>
+    </div>
+    <div class="sheet-option" data-action="item-duplicate">
+      <div class="opt-icon" style="background:#8b5cf6">⧉</div>
+      <div class="opt-text"><b>Dupliquer</b></div>
+    </div>
+    <div class="sheet-option danger" data-action="item-delete">
+      <div class="opt-icon" style="background:#ef4444">🗑</div>
+      <div class="opt-text"><b>Supprimer</b></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Sheet: ajouter un élément (choix du type) ===== -->
+<div class="overlay" id="ovAddChoice">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Ajouter...</div>
+    <div class="sheet-option" data-action="add-site">
+      <div class="opt-icon" style="background:#2563eb">🌐</div>
+      <div class="opt-text"><b>Un site web</b><span>Ajouter un site internet</span></div>
+    </div>
+    <div class="sheet-option" data-action="add-shortcut">
+      <div class="opt-icon" style="background:#f59e0b">🔗</div>
+      <div class="opt-text"><b>Un raccourci</b><span>Appel, SMS, e-mail...</span></div>
+    </div>
+    <div class="sheet-option" data-action="add-contact">
+      <div class="opt-icon" style="background:#8b5cf6">👤</div>
+      <div class="opt-text"><b>Un contact</b><span>Appel direct, e-mail ou message</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Sheet: formulaire élément (site/raccourci/contact) ===== -->
+<div class="overlay" id="ovForm">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" id="formTitle">Nouveau site web</div>
+    <div class="form-field">
+      <label>Nom</label>
+      <input type="text" id="fName" placeholder="Ex : ChatGPT">
+    </div>
+    <div class="form-field" id="fUrlWrap">
+      <label id="fUrlLabel">Adresse (URL)</label>
+      <input type="text" id="fUrl" placeholder="https://exemple.com">
+    </div>
+    <div class="form-field">
+      <label>Couleur de l'icône</label>
+      <div class="color-row" id="colorRow"></div>
+    </div>
+    <div class="form-field">
+      <label>Emoji</label>
+      <input type="text" id="fEmoji" placeholder="Ex : 🌐" maxlength="4" style="width:70px; text-align:center; font-size:20px;">
+    </div>
+    <div class="sheet-actions">
+      <button class="btn btn-secondary" id="fCancel">Annuler</button>
+      <button class="btn btn-primary" id="fSave">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Sheet: nouvel onglet / modifier onglet ===== -->
+<div class="overlay" id="ovTabForm">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" id="tabFormTitle">Nouvel onglet</div>
+    <div class="form-field">
+      <label>Nom</label>
+      <input type="text" id="tName" placeholder="Ex : Loisirs">
+    </div>
+    <div class="form-field">
+      <label>Emoji</label>
+      <input type="text" id="tEmoji" placeholder="📁" maxlength="4" style="width:70px; text-align:center; font-size:20px;">
+    </div>
+    <div class="form-field">
+      <label>Couleur</label>
+      <div class="color-row" id="tabColorRow"></div>
+    </div>
+    <div class="sheet-actions">
+      <button class="btn btn-secondary" id="tCancel">Annuler</button>
+      <button class="btn btn-primary" id="tSave">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Sheet: sauvegarde / import ===== -->
+<div class="overlay" id="ovBackup">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Sauvegarde</div>
+    <div class="sheet-option" data-action="do-export">
+      <div class="opt-icon" style="background:#16a34a">⬆️</div>
+      <div class="opt-text"><b>Exporter</b><span>Enregistrer la configuration (.json)</span></div>
+    </div>
+    <div class="sheet-option" data-action="do-import">
+      <div class="opt-icon" style="background:#2563eb">⬇️</div>
+      <div class="opt-text"><b>Importer</b><span>Charger une configuration</span></div>
+    </div>
+    <div class="sheet-option" data-action="do-sheets-config">
+      <div class="opt-icon" style="background:#059669">📊</div>
+      <div class="opt-text"><b>Synchroniser avec Google Sheets</b><span id="sheetsStatus">Non configuré</span></div>
+    </div>
+    <div id="sheetsActions" style="display:none">
+      <div class="sheet-option" data-action="do-sheets-push">
+        <div class="opt-icon" style="background:#0891b2">⬆️</div>
+        <div class="opt-text"><b>Envoyer vers Google Sheets</b></div>
+      </div>
+      <div class="sheet-option" data-action="do-sheets-pull">
+        <div class="opt-icon" style="background:#0891b2">⬇️</div>
+        <div class="opt-text"><b>Récupérer depuis Google Sheets</b></div>
+      </div>
+    </div>
+    <div style="padding:10px 20px 0; font-size:12px; color:var(--text-dim)">
+      Dernière sauvegarde : <span id="lastSaveInfo">jamais</span>
+    </div>
+    <input type="file" id="importFile" accept="application/json">
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   TABLEAU DE BORD — stockage local + export/import + Sheets
+   ============================================================ */
+
+const STORAGE_KEY = "tableauDeBordData";
+const THEME_KEY = "tableauDeBordTheme";
+const SHEETS_KEY = "tableauDeBordSheetsUrl";
+
+const PALETTE = ["#e11d48","#f59e0b","#16a34a","#0ea5e9","#2563eb","#7c3aed","#db2777","#64748b"];
+
+function uid(){ return Math.random().toString(36).slice(2,10); }
+
+function defaultData(){
+  return {
+    tabs: [
+      {
+        id: uid(), name: "Pharmacie", emoji: "💊", color: "#e11d48",
+        items: [
+          {id: uid(), name:"LGPI", url:"https://www.google.com/search?q=LGPI+pharmacie", color:"#16a34a", emoji:"💊"},
+          {id: uid(), name:"Vidal", url:"https://www.vidal.fr", color:"#dc2626", emoji:"V"},
+          {id: uid(), name:"Ameli Pro", url:"https://www.ameli.fr/pharmacien", color:"#0ea5e9", emoji:"👥"},
+          {id: uid(), name:"Doctolib Pro", url:"https://pro.doctolib.fr", color:"#2563eb", emoji:"🩺"},
+          {id: uid(), name:"Scanner ordonnances", url:"https://www.google.com", color:"#16a34a", emoji:"📷"},
+          {id: uid(), name:"Mesoigner", url:"https://www.mesoigner.fr", color:"#8b5cf6", emoji:"💜"},
+          {id: uid(), name:"Astuces médicaments", url:"https://www.google.com", color:"#e0e7ef", emoji:"💊"},
+          {id: uid(), name:"ANSM", url:"https://ansm.sante.fr", color:"#7c3aed", emoji:"ANSM"},
+          {id: uid(), name:"EPUI", url:"https://epui.sante.gouv.fr", color:"#0891b2", emoji:"🛡"},
+          {id: uid(), name:"RCP", url:"https://base-donnees-publique.medicaments.gouv.fr", color:"#f8fafc", emoji:"📄"},
+          {id: uid(), name:"Pharmaco-vigilance", url:"https://signalement.social-sante.gouv.fr", color:"#16a34a", emoji:"🛡"},
+          {id: uid(), name:"Médic'alert", url:"https://www.google.com", color:"#ef4444", emoji:"✚"}
+        ]
+      },
+      {
+        id: uid(), name: "Aviation", emoji: "🛩", color: "#0ea5e9",
+        items: [
+          {id: uid(), name:"SDVFR", url:"https://www.sdvfr.aero", color:"#0ea5e9", emoji:"✈"},
+          {id: uid(), name:"Météo France", url:"https://meteofrance.com/aviation", color:"#1e3a8a", emoji:"🌤"},
+          {id: uid(), name:"Windy", url:"https://www.windy.com", color:"#dc2626", emoji:"🌬"},
+          {id: uid(), name:"Notamweb", url:"https://notamweb.aviation-civile.gouv.fr", color:"#0891b2", emoji:"✈"},
+          {id: uid(), name:"SkyDemon", url:"https://www.skydemon.aero", color:"#eab308", emoji:"🕊"},
+          {id: uid(), name:"FitPlan Go", url:"https://www.google.com", color:"#16a34a", emoji:"📋"},
+          {id: uid(), name:"AIP France", url:"https://www.sia.aviation-civile.gouv.fr", color:"#2563eb", emoji:"AIP"},
+          {id: uid(), name:"Air Nav Pro", url:"https://www.air-nav-pro.com", color:"#1e293b", emoji:"🧭"},
+          {id: uid(), name:"DJI Fly", url:"https://www.dji.com", color:"#0f172a", emoji:"DJI"},
+          {id: uid(), name:"Checklists", url:"https://www.google.com", color:"#2563eb", emoji:"✓"},
+          {id: uid(), name:"Convertisseur unités", url:"https://www.google.com/search?q=convertisseur+unites+aviation", color:"#0891b2", emoji:"⇄"},
+          {id: uid(), name:"Chrono Vol", url:"https://www.google.com", color:"#0f172a", emoji:"⏱"}
+        ]
+      },
+      { id: uid(), name: "Maison", emoji: "🏠", color: "#16a34a", items: [] },
+      { id: uid(), name: "Internet", emoji: "🌐", color: "#7c3aed", items: [] }
+    ],
+    favorites: [
+      {id: uid(), name:"WhatsApp", url:"https://wa.me/", color:"#25d366", emoji:"💬"},
+      {id: uid(), name:"Téléphone", url:"tel:", color:"#16a34a", emoji:"📞"},
+      {id: uid(), name:"Agenda", url:"https://calendar.google.com", color:"#2563eb", emoji:"📅"},
+      {id: uid(), name:"Gmail", url:"https://mail.google.com", color:"#ea4335", emoji:"✉️"}
+    ],
+    activeTabIndex: 0
+  };
+}
+
+let data = load();
+let editMode = false;
+let currentItemCtx = null; // {tabId, itemId} or {favId:true, itemId} being edited via context menu
+let formMode = null; // 'site' | 'shortcut' | 'contact' | 'edit-item' | 'edit-fav'
+let formEditTarget = null;
+let selectedColor = PALETTE[0];
+let tabFormEditId = null;
+let selectedTabColor = PALETTE[0];
+
+function load(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw) return JSON.parse(raw);
+  }catch(e){}
+  const d = defaultData();
+  save(d);
+  return d;
+}
+function save(d = data){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(d));
+  localStorage.setItem(STORAGE_KEY + ":lastSave", new Date().toISOString());
+}
+
+/* ---------- Theme ---------- */
+function applyTheme(){
+  const t = localStorage.getItem(THEME_KEY) || "light";
+  document.documentElement.setAttribute("data-theme", t);
+}
+applyTheme();
+
+/* ---------- Rendering ---------- */
+const tabsRow = document.getElementById("tabsRow");
+const grid = document.getElementById("grid");
+const favbar = document.getElementById("favbar");
+const pageTitle = document.getElementById("pageTitle");
+
+function activeTab(){
+  return data.tabs[data.activeTabIndex] || data.tabs[0];
+}
+
+function renderTabs(){
+  tabsRow.innerHTML = "";
+  data.tabs.forEach((tab, i) => {
+    const btn = document.createElement("button");
+    btn.className = "tab-pill" + (i === data.activeTabIndex ? " active" : "");
+    btn.style.setProperty("--tab-color", tab.color);
+    btn.innerHTML = `<span class="tab-emoji">${tab.emoji || "📁"}</span> ${escapeHtml(tab.name)}`;
+    btn.onclick = () => { data.activeTabIndex = i; save(); renderAll(); };
+    tabsRow.appendChild(btn);
+  });
+  const addBtn = document.createElement("button");
+  addBtn.className = "tab-add";
+  addBtn.textContent = "+";
+  addBtn.onclick = () => openNewTab();
+  tabsRow.appendChild(addBtn);
+}
+
+function iconStyle(item){
+  return `background:${item.color || "#2563eb"}`;
+}
+
+function renderGrid(){
+  const tab = activeTab();
+  grid.innerHTML = "";
+  if(!tab.items.length){
+    const hint = document.createElement("div");
+    hint.className = "empty-hint";
+    hint.textContent = "Cet onglet est vide. Touchez le bouton + pour ajouter une application, un site ou un contact.";
+    grid.appendChild(hint);
+  }
+  tab.items.forEach(item => grid.appendChild(renderItem(item, tab.id)));
+}
+
+function renderItem(item, tabId){
+  const el = document.createElement("div");
+  el.className = "item" + (editMode ? " jiggle" : "");
+  el.innerHTML = `
+    <div class="item-icon" style="${iconStyle(item)}">
+      <span class="item-remove">×</span>
+      ${item.emoji || "🔗"}
+    </div>
+    <div class="item-label">${escapeHtml(item.name)}</div>
+  `;
+  el.querySelector(".item-remove").onclick = (e) => {
+    e.stopPropagation();
+    deleteItem(tabId, item.id);
+  };
+  attachPressHandlers(el, () => {
+    if(editMode) return;
+    openItemContextMenu(tabId, item.id);
+  }, () => {
+    if(editMode){
+      openItemForm("edit-item", {tabId, itemId: item.id});
+    } else {
+      openLink(item.url);
+    }
+  });
+  return el;
+}
+
+function renderFavbar(){
+  favbar.innerHTML = `<span class="fav-label">★</span>`;
+  data.favorites.forEach(fav => {
+    const el = document.createElement("div");
+    el.className = "fav-item";
+    el.style.background = fav.color || "#2563eb";
+    el.textContent = fav.emoji || "★";
+    attachPressHandlers(el, () => openItemContextMenu(null, fav.id, true), () => {
+      if(!editMode) openLink(fav.url);
+      else openItemForm("edit-fav", {itemId: fav.id});
+    });
+    favbar.appendChild(el);
+  });
+  const addBtn = document.createElement("button");
+  addBtn.className = "fav-add";
+  addBtn.textContent = "+";
+  addBtn.onclick = () => openItemForm("site", {toFavorites:true});
+  favbar.appendChild(addBtn);
+}
+
+function renderAll(){
+  renderTabs();
+  renderGrid();
+  renderFavbar();
+}
+
+function escapeHtml(s){
+  return (s||"").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+}
+
+function openLink(url){
+  if(!url) return;
+  window.open(url, "_blank");
+}
+
+/* ---------- Long press handling ---------- */
+function attachPressHandlers(el, onLongPress, onTap){
+  let timer = null;
+  let moved = false;
+  let startX=0, startY=0;
+
+  const start = (x,y) => {
+    moved = false; startX=x; startY=y;
+    timer = setTimeout(() => { if(!moved){ onLongPress(); if(navigator.vibrate) navigator.vibrate(15); } }, 480);
+  };
+  const move = (x,y) => {
+    if(Math.abs(x-startX) > 12 || Math.abs(y-startY) > 12) moved = true;
+  };
+  const end = () => {
+    clearTimeout(timer);
+    if(!moved) onTap();
+  };
+
+  el.addEventListener("touchstart", e => start(e.touches[0].clientX, e.touches[0].clientY), {passive:true});
+  el.addEventListener("touchmove", e => move(e.touches[0].clientX, e.touches[0].clientY), {passive:true});
+  el.addEventListener("touchend", end);
+  el.addEventListener("mousedown", e => start(e.clientX, e.clientY));
+  el.addEventListener("mousemove", e => { if(timer) move(e.clientX, e.clientY); });
+  el.addEventListener("mouseup", end);
+}
+
+/* ---------- Delete ---------- */
+function deleteItem(tabId, itemId){
+  if(tabId === null){
+    data.favorites = data.favorites.filter(f => f.id !== itemId);
+  } else {
+    const tab = data.tabs.find(t => t.id === tabId);
+    tab.items = tab.items.filter(i => i.id !== itemId);
+  }
+  save(); renderAll();
+  toast("Supprimé");
+}
+
+/* ---------- Overlays generic ---------- */
+function openOverlay(id){ document.getElementById(id).classList.add("show"); }
+function closeOverlay(id){ document.getElementById(id).classList.remove("show"); }
+document.querySelectorAll(".overlay").forEach(ov => {
+  ov.addEventListener("click", e => { if(e.target === ov) ov.classList.remove("show"); });
+});
+
+/* ---------- Toast ---------- */
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 1800);
+}
+
+/* ---------- Menu principal ---------- */
+document.getElementById("btnMenu").onclick = () => openOverlay("ovMenu");
+document.getElementById("ovMenu").addEventListener("click", e => {
+  const opt = e.target.closest(".sheet-option");
+  if(!opt) return;
+  closeOverlay("ovMenu");
+  const action = opt.dataset.action;
+  if(action === "edit-mode") toggleEditMode(true);
+  if(action === "new-tab") openNewTab();
+  if(action === "rename-tab") openEditTab();
+  if(action === "delete-tab") deleteCurrentTab();
+  if(action === "open-backup") { renderBackupPanel(); openOverlay("ovBackup"); }
+  if(action === "toggle-theme") toggleTheme();
+});
+
+function toggleTheme(){
+  const cur = localStorage.getItem(THEME_KEY) || "light";
+  localStorage.setItem(THEME_KEY, cur === "light" ? "dark" : "light");
+  applyTheme();
+}
+
+/* ---------- Edit mode ---------- */
+function toggleEditMode(forceOn){
+  editMode = forceOn === undefined ? !editMode : forceOn;
+  renderAll();
+  if(editMode) showDoneBar();
+  else hideDoneBar();
+}
+function showDoneBar(){
+  if(document.getElementById("doneBar")) return;
+  const bar = document.createElement("button");
+  bar.id = "doneBar";
+  bar.textContent = "Terminé";
+  bar.style.cssText = "position:absolute;top:calc(8px + env(safe-area-inset-top,0px));right:16px;z-index:30;background:var(--accent);color:#fff;border:none;padding:8px 16px;border-radius:20px;font-weight:700;font-size:13px;";
+  bar.onclick = () => toggleEditMode(false);
+  document.getElementById("app").appendChild(bar);
+}
+function hideDoneBar(){
+  const b = document.getElementById("doneBar");
+  if(b) b.remove();
+}
+
+/* ---------- Item context menu ---------- */
+function openItemContextMenu(tabId, itemId, isFav){
+  currentItemCtx = {tabId, itemId, isFav: !!isFav};
+  const item = isFav ? data.favorites.find(f=>f.id===itemId) : data.tabs.find(t=>t.id===tabId).items.find(i=>i.id===itemId);
+  document.getElementById("itemMenuTitle").textContent = item ? item.name : "Élément";
+  openOverlay("ovItemMenu");
+}
+document.getElementById("ovItemMenu").addEventListener("click", e => {
+  const opt = e.target.closest(".sheet-option");
+  if(!opt || !currentItemCtx) return;
+  closeOverlay("ovItemMenu");
+  const {tabId, itemId, isFav} = currentItemCtx;
+  const action = opt.dataset.action;
+  if(action === "item-edit"){
+    openItemForm(isFav ? "edit-fav" : "edit-item", {tabId, itemId});
+  }
+  if(action === "item-icon"){
+    openItemForm(isFav ? "edit-fav" : "edit-item", {tabId, itemId});
+  }
+  if(action === "item-move"){
+    moveItemToAnotherTab(tabId, itemId);
+  }
+  if(action === "item-duplicate"){
+    duplicateItem(tabId, itemId, isFav);
+  }
+  if(action === "item-delete"){
+    deleteItem(isFav ? null : tabId, itemId);
+  }
+});
+
+function duplicateItem(tabId, itemId, isFav){
+  if(isFav){
+    const item = data.favorites.find(f=>f.id===itemId);
+    data.favorites.push({...item, id: uid(), name: item.name + " (copie)"});
+  } else {
+    const tab = data.tabs.find(t=>t.id===tabId);
+    const item = tab.items.find(i=>i.id===itemId);
+    tab.items.push({...item, id: uid(), name: item.name + " (copie)"});
+  }
+  save(); renderAll();
+  toast("Dupliqué");
+}
+
+function moveItemToAnotherTab(tabId, itemId){
+  const others = data.tabs.filter(t => t.id !== tabId);
+  if(!others.length){ toast("Aucun autre onglet"); return; }
+  const names = others.map((t,i) => `${i+1}. ${t.name}`).join("\n");
+  const choice = prompt("Déplacer vers quel onglet ?\n" + names);
+  const idx = parseInt(choice, 10) - 1;
+  if(isNaN(idx) || !others[idx]) return;
+  const tab = data.tabs.find(t => t.id === tabId);
+  const itemIdx = tab.items.findIndex(i => i.id === itemId);
+  const [item] = tab.items.splice(itemIdx, 1);
+  others[idx].items.push(item);
+  save(); renderAll();
+  toast("Déplacé vers " + others[idx].name);
+}
+
+/* ---------- Add choice sheet ---------- */
+document.getElementById("btnFab").onclick = () => openOverlay("ovAddChoice");
+document.getElementById("ovAddChoice").addEventListener("click", e => {
+  const opt = e.target.closest(".sheet-option");
+  if(!opt) return;
+  closeOverlay("ovAddChoice");
+  const action = opt.dataset.action;
+  if(action === "add-site") openItemForm("site", {});
+  if(action === "add-shortcut") openItemForm("shortcut", {});
+  if(action === "add-contact") openItemForm("contact", {});
+});
+
+/* ---------- Item form (add / edit) ---------- */
+const fName = document.getElementById("fName");
+const fUrl = document.getElementById("fUrl");
+const fUrlLabel = document.getElementById("fUrlLabel");
+const fUrlWrap = document.getElementById("fUrlWrap");
+const fEmoji = document.getElementById("fEmoji");
+const colorRow = document.getElementById("colorRow");
+const formTitle = document.getElementById("formTitle");
+
+function buildColorRow(container, onPick, current){
+  container.innerHTML = "";
+  PALETTE.forEach(c => {
+    const dot = document.createElement("div");
+    dot.className = "color-dot" + (c === current ? " selected" : "");
+    dot.style.background = c;
+    dot.onclick = () => {
+      container.querySelectorAll(".color-dot").forEach(d => d.classList.remove("selected"));
+      dot.classList.add("selected");
+      onPick(c);
+    };
+    container.appendChild(dot);
+  });
+}
+
+function openItemForm(mode, ctx){
+  formMode = mode;
+  formEditTarget = ctx;
+  fName.value = ""; fUrl.value = ""; fEmoji.value = "";
+  selectedColor = PALETTE[Math.floor(Math.random()*PALETTE.length)];
+  fUrlWrap.style.display = "block";
+
+  if(mode === "site"){
+    formTitle.textContent = "Nouveau site web";
+    fUrlLabel.textContent = "Adresse (URL)";
+    fUrl.placeholder = "https://exemple.com";
+  } else if(mode === "shortcut"){
+    formTitle.textContent = "Nouveau raccourci";
+    fUrlLabel.textContent = "Adresse (tel:, sms:, mailto:...)";
+    fUrl.placeholder = "tel:0600000000";
+  } else if(mode === "contact"){
+    formTitle.textContent = "Nouveau contact";
+    fUrlLabel.textContent = "Numéro ou e-mail (tel: / mailto:)";
+    fUrl.placeholder = "tel:0600000000";
+  } else if(mode === "edit-item"){
+    formTitle.textContent = "Modifier l'élément";
+    const tab = data.tabs.find(t => t.id === ctx.tabId);
+    const item = tab.items.find(i => i.id === ctx.itemId);
+    fName.value = item.name; fUrl.value = item.url; fEmoji.value = item.emoji || "";
+    selectedColor = item.color;
+    fUrlLabel.textContent = "Adresse (URL)";
+  } else if(mode === "edit-fav"){
+    formTitle.textContent = "Modifier le favori";
+    const item = data.favorites.find(i => i.id === ctx.itemId);
+    fName.value = item.name; fUrl.value = item.url; fEmoji.value = item.emoji || "";
+    selectedColor = item.color;
+    fUrlLabel.textContent = "Adresse (URL)";
+  }
+
+  buildColorRow(colorRow, c => selectedColor = c, selectedColor);
+  openOverlay("ovForm");
+}
+
+document.getElementById("fCancel").onclick = () => closeOverlay("ovForm");
+
+document.getElementById("fSave").onclick = () => {
+  const name = fName.value.trim();
+  const url = fUrl.value.trim();
+  const emoji = fEmoji.value.trim() || name.charAt(0).toUpperCase() || "🔗";
+  if(!name){ toast("Entrez un nom"); return; }
+
+  if(formMode === "site" || formMode === "shortcut" || formMode === "contact"){
+    const newItem = {id: uid(), name, url, color: selectedColor, emoji};
+    if(formEditTarget && formEditTarget.toFavorites){
+      data.favorites.push(newItem);
+    } else {
+      activeTab().items.push(newItem);
+    }
+    toast("Ajouté");
+  } else if(formMode === "edit-item"){
+    const tab = data.tabs.find(t => t.id === formEditTarget.tabId);
+    const item = tab.items.find(i => i.id === formEditTarget.itemId);
+    item.name = name; item.url = url; item.color = selectedColor; item.emoji = emoji;
+    toast("Modifié");
+  } else if(formMode === "edit-fav"){
+    const item = data.favorites.find(i => i.id === formEditTarget.itemId);
+    item.name = name; item.url = url; item.color = selectedColor; item.emoji = emoji;
+    toast("Modifié");
+  }
+  save(); renderAll();
+  closeOverlay("ovForm");
+};
+
+/* ---------- Tab form (new / edit) ---------- */
+const tName = document.getElementById("tName");
+const tEmoji = document.getElementById("tEmoji");
+const tabColorRow = document.getElementById("tabColorRow");
+const tabFormTitle = document.getElementById("tabFormTitle");
+
+function openNewTab(){
+  tabFormEditId = null;
+  tabFormTitle.textContent = "Nouvel onglet";
+  tName.value = ""; tEmoji.value = "📁";
+  selectedTabColor = PALETTE[Math.floor(Math.random()*PALETTE.length)];
+  buildColorRow(tabColorRow, c => selectedTabColor = c, selectedTabColor);
+  openOverlay("ovTabForm");
+}
+function openEditTab(){
+  const tab = activeTab();
+  tabFormEditId = tab.id;
+  tabFormTitle.textContent = "Modifier l'onglet";
+  tName.value = tab.name; tEmoji.value = tab.emoji;
+  selectedTabColor = tab.color;
+  buildColorRow(tabColorRow, c => selectedTabColor = c, selectedTabColor);
+  openOverlay("ovTabForm");
+}
+function deleteCurrentTab(){
+  if(data.tabs.length <= 1){ toast("Il faut au moins un onglet"); return; }
+  if(!confirm(`Supprimer l'onglet "${activeTab().name}" et tout son contenu ?`)) return;
+  data.tabs.splice(data.activeTabIndex, 1);
+  data.activeTabIndex = 0;
+  save(); renderAll();
+  toast("Onglet supprimé");
+}
+document.getElementById("tCancel").onclick = () => closeOverlay("ovTabForm");
+document.getElementById("tSave").onclick = () => {
+  const name = tName.value.trim();
+  if(!name){ toast("Entrez un nom"); return; }
+  const emoji = tEmoji.value.trim() || "📁";
+  if(tabFormEditId){
+    const tab = data.tabs.find(t => t.id === tabFormEditId);
+    tab.name = name; tab.emoji = emoji; tab.color = selectedTabColor;
+  } else {
+    data.tabs.push({id: uid(), name, emoji, color: selectedTabColor, items: []});
+    data.activeTabIndex = data.tabs.length - 1;
+  }
+  save(); renderAll();
+  closeOverlay("ovTabForm");
+  toast("Enregistré");
+};
+
+/* ---------- Search ---------- */
+document.getElementById("btnSearch").onclick = () => {
+  document.getElementById("searchInput").value = "";
+  document.getElementById("searchResults").innerHTML = "";
+  openOverlay("ovSearch");
+  setTimeout(() => document.getElementById("searchInput").focus(), 200);
+};
+document.getElementById("searchInput").addEventListener("input", e => {
+  const q = e.target.value.trim().toLowerCase();
+  const results = document.getElementById("searchResults");
+  results.innerHTML = "";
+  if(!q) return;
+  data.tabs.forEach(tab => {
+    tab.items.filter(i => i.name.toLowerCase().includes(q)).forEach(item => {
+      const row = document.createElement("div");
+      row.className = "sheet-option";
+      row.innerHTML = `<div class="opt-icon" style="background:${item.color}">${item.emoji}</div>
+        <div class="opt-text"><b>${escapeHtml(item.name)}</b><span>${escapeHtml(tab.name)}</span></div>`;
+      row.onclick = () => { closeOverlay("ovSearch"); openLink(item.url); };
+      results.appendChild(row);
+    });
+  });
+  if(!results.children.length){
+    results.innerHTML = `<div style="padding:14px 20px;color:var(--text-dim);font-size:13px;">Aucun résultat</div>`;
+  }
+});
+
+/* ---------- More menu (⋮) — quick edit mode toggle ---------- */
+document.getElementById("btnMore").onclick = () => openOverlay("ovMenu");
+
+/* ---------- Backup panel ---------- */
+function renderBackupPanel(){
+  const last = localStorage.getItem(STORAGE_KEY + ":lastSave");
+  document.getElementById("lastSaveInfo").textContent = last ? new Date(last).toLocaleString("fr-FR") : "jamais";
+  const sheetsUrl = localStorage.getItem(SHEETS_KEY);
+  document.getElementById("sheetsStatus").textContent = sheetsUrl ? "Connecté" : "Non configuré";
+  document.getElementById("sheetsActions").style.display = sheetsUrl ? "block" : "none";
+}
+document.getElementById("ovBackup").addEventListener("click", async e => {
+  const opt = e.target.closest(".sheet-option");
+  if(!opt) return;
+  const action = opt.dataset.action;
+  if(action === "do-export") exportData();
+  if(action === "do-import") document.getElementById("importFile").click();
+  if(action === "do-sheets-config") configureSheets();
+  if(action === "do-sheets-push") await pushToSheets();
+  if(action === "do-sheets-pull") await pullFromSheets();
+});
+document.getElementById("importFile").addEventListener("change", e => {
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = evt => {
+    try{
+      const imported = JSON.parse(evt.target.result);
+      if(!imported.tabs) throw new Error("format invalide");
+      data = imported;
+      save(); renderAll();
+      closeOverlay("ovBackup");
+      toast("Configuration importée");
+    }catch(err){
+      alert("Fichier invalide : " + err.message);
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = "";
+});
+
+function exportData(){
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:"application/json"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "tableau-de-bord-" + new Date().toISOString().slice(0,10) + ".json";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  toast("Fichier téléchargé");
+}
+
+function configureSheets(){
+  const current = localStorage.getItem(SHEETS_KEY) || "";
+  const url = prompt(
+    "Collez l'URL de votre application web Google Apps Script\n(voir le fichier Code.gs fourni pour la créer) :",
+    current
+  );
+  if(url === null) return;
+  if(url.trim() === ""){
+    localStorage.removeItem(SHEETS_KEY);
+    toast("Synchronisation désactivée");
+  } else {
+    localStorage.setItem(SHEETS_KEY, url.trim());
+    toast("URL enregistrée");
+  }
+  renderBackupPanel();
+}
+
+async function pushToSheets(){
+  const url = localStorage.getItem(SHEETS_KEY);
+  if(!url) return;
+  toast("Envoi en cours...");
+  try{
+    await fetch(url, {
+      method: "POST",
+      mode: "no-cors",
+      headers: {"Content-Type": "text/plain;charset=utf-8"},
+      body: JSON.stringify(data)
+    });
+    toast("Envoyé vers Google Sheets");
+  }catch(err){
+    alert("Erreur d'envoi : " + err.message);
+  }
+}
+async function pullFromSheets(){
+  const url = localStorage.getItem(SHEETS_KEY);
+  if(!url) return;
+  toast("Récupération en cours...");
+  try{
+    const res = await fetch(url);
+    const imported = await res.json();
+    if(!imported.tabs) throw new Error("format invalide");
+    data = imported;
+    save(); renderAll();
+    closeOverlay("ovBackup");
+    toast("Configuration récupérée");
+  }catch(err){
+    alert("Erreur : " + err.message + "\n(vérifiez que l'application web est bien déployée en accès public)");
+  }
+}
+
+/* ---------- Init ---------- */
+renderAll();
+
+/* ---------- Service worker registration ---------- */
+if("serviceWorker" in navigator){
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
